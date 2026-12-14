@@ -1308,10 +1308,10 @@ $("#stats").addEventListener("keydown",e=>{if((e.key==="Enter"||e.key===" ")&&e.
 function render(){syncDate();$("#q2").value=$("#q").value;
   $("#head").innerHTML=head();const q=$("#q").value.toLowerCase(),fs=$("#fs").value;
   const list=items.filter(i=>i.sm<=m);const shown=list.filter(i=>(!q||(i.name+i.brand).toLowerCase().includes(q))&&(!fs||info(i).s===fs));
-  $("#rows").innerHTML=shown.map(i=>row(i,list.indexOf(i))).join("");$("#none").hidden=shown.length>0;$("#pcount").textContent=shown.length+" of "+list.length;document.body.classList.toggle("na",!admin);{const rs=$("#rst").lastElementChild;if(rs)rs.textContent=admin?"Clear data...":"Delete items..."}document.body.classList.toggle("ro",!canW);if(!admin)$("#rows").querySelectorAll("input:not(.qn),select").forEach(i=>i.disabled=true);
+  $("#rows").innerHTML=shown.map(i=>row(i,list.indexOf(i))).join("");$("#none").hidden=shown.length>0;$("#pcount").textContent=shown.length+" of "+list.length;document.body.classList.toggle("na",!admin);{const rs=$("#rst").lastElementChild;if(rs)rs.textContent=admin?"Clear data...":"Delete items..."}document.body.classList.toggle("ro",!canW);if(!admin)$("#rows").querySelectorAll(canW?"input:not(.qn):not([data-f=exp]),select":"input:not(.qn),select").forEach(i=>i.disabled=true);
   if(!document.getElementById("types"))document.body.insertAdjacentHTML("beforeend",'<datalist id="types"><option>Piece<option>Box<option>Reams<option>Bottle</datalist>');
   stats()}
-$("#rows").addEventListener("change",e=>{const el=e.target,tr=el.closest("tr"),it=items.find(i=>i.id==tr.dataset.id),f=el.dataset.f;if(!it||!f||!admin)return;
+$("#rows").addEventListener("change",e=>{const el=e.target,tr=el.closest("tr"),it=items.find(i=>i.id==tr.dataset.id),f=el.dataset.f;if(!it||!f||!(admin||(canW&&f==="exp")))return;
   setField(it,f,(f==="open"||f==="min")?Math.min(1e6,Math.max(0,+el.value||0)):el.value);paint(tr,it);stats()});
 $("#rows").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const tr=b.closest("tr"),it=items.find(i=>i.id==tr.dataset.id);if(!it)return;
   if(b.matches("[data-del]")){askConfirm("Delete item?","Delete "+(it.name||"this item")+" from all months? This cannot be undone.").then(ok=>{if(ok){delItem(it);render()}})}
